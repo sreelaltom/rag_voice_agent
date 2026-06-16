@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice RAG Agent</title>
+  </head>
+  <body style="font-family: sans-serif; padding: 20px">
+    <h1>🎤 Voice RAG Agent</h1>
+    <button id="connectBtn">Connect to Voice Agent</button>
+    <p id="status">Status: Not connected</p>
+    <p><strong>Bot says:</strong> <span id="response">Waiting...</span></p>
+
+    <script type="module">
+      import { Room } from "https://cdn.skypack.dev/livekit-client";
+
+      const LIVEKIT_URL = "wss://your-livekit-server-url"; // 🔁 Replace with your LiveKit server URL
+      const TOKEN = "your_jwt_token_here"; // 🔁 Replace with a valid access token
+
+      const connectBtn = document.getElementById("connectBtn");
+      const statusText = document.getElementById("status");
+      const responseEl = document.getElementById("response");
+
+      connectBtn.addEventListener("click", async () => {
+        const room = new Room();
+
+        statusText.textContent = "Status: Connecting...";
+
+        room.on("trackSubscribed", (track, publication, participant) => {
+          if (track.kind === "audio") {
+            const audioEl = track.attach();
+            audioEl.play();
+          }
+        });
+
+        room.on("dataReceived", (payload) => {
+          const text = new TextDecoder().decode(payload);
+          responseEl.textContent = text;
+        });
+
+        try {
+          await room.connect(LIVEKIT_URL, TOKEN);
+          await room.localParticipant.setMicrophoneEnabled(true);
+          statusText.textContent = "Status: Connected ✅";
+        } catch (err) {
+          statusText.textContent = "Status: Failed to connect ❌";
+          console.error(err);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>🎙️ Voice AI Assistant</title>
+    <style>
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f0f4f8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .chat-container {
+        width: 400px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #chatbox {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 400px;
+        margin-bottom: 10px;
+      }
+
+      .user,
+      .bot {
+        margin-bottom: 10px;
+      }
+
+      .user b {
+        color: #007bff;
+      }
+      .bot b {
+        color: #28a745;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+      }
+
+      .controls {
+        display: flex;
+        margin-top: 10px;
+        gap: 10px;
+      }
+
+      button {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      #sendBtn {
+        background: #007bff;
+        color: white;
+      }
+
+      #micBtn {
+        background: #ff5e5e;
+        color: white;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <h3>🎙️ Voice AI Assistant</h3>
+      <div id="chatbox"></div>
+      <input type="text" id="userInput" placeholder="Type or speak..." />
+      <div class="controls">
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+        <button id="micBtn" onclick="startListening()">🎤</button>
+      </div>
+    </div>
+
+    <script>
+      const chatbox = document.getElementById("chatbox");
+      const input = document.getElementById("userInput");
+
+      const recognition = new (window.SpeechRecognition ||
+        window.webkitSpeechRecognition)();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+
+      recognition.onresult = function (event) {
+        const spokenText = event.results[0][0].transcript;
+        input.value = spokenText;
+        sendMessage();
+      };
+
+      function startListening() {
+        recognition.start();
+      }
+
+      function speak(text) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        window.speechSynthesis.speak(utterance);
+      }
+
+      async function sendMessage() {
+        const message = input.value.trim();
+        if (!message) return;
+
+        chatbox.innerHTML += `<div class="user"><b>You:</b> ${message}</div>`;
+        input.value = "";
+
+        const res = await fetch("http://127.0.0.1:8000/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: message }),
+        });
+
+        const data = await res.json();
+        const reply = data.response;
+
+        chatbox.innerHTML += `<div class="bot"><b>Bot:</b> ${reply}</div>`;
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+        speak(reply);
+      }
+    </script>
+  </body>
+</html>

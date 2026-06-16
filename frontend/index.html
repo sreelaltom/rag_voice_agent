@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>LiveKit Video Join</title>
+    <script src="https://unpkg.com/livekit-client/dist/livekit-client.min.js"></script>
+  </head>
+  <body>
+    <h2>Join LiveKit Room</h2>
+    <input id="username" placeholder="Enter your name" />
+    <button onclick="joinRoom()">Join</button>
+
+    <div id="video-container"></div>
+
+    <script>
+      async function joinRoom() {
+        const identity = document.getElementById("username").value;
+        const roomName = "rag-room";
+
+        const response = await fetch(
+          `http://localhost:5000/get_token?identity=${identity}&room=${roomName}`
+        );
+        const data = await response.json();
+
+        const room = new LiveKit.Room();
+
+        await room.connect("ws://localhost:7880", data.token);
+
+        const tracks = await LiveKit.createLocalTracks();
+        await room.localParticipant.publishTracks(tracks);
+
+        const videoEl = tracks.find((t) => t.kind === "video").attach();
+        document.getElementById("video-container").appendChild(videoEl);
+
+        console.log("Joined room:", room.name);
+      }
+    </script>
+  </body>
+</html>

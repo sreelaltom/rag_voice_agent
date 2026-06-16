@@ -1,0 +1,6 @@
+port: 7880
+rtc:
+  port_range_start: 50000
+  port_range_end: 50010
+keys:
+  APIh768knL3xcMa: q1w2e3r4t5y6u7i8o9p0asdfghjklzxcv
